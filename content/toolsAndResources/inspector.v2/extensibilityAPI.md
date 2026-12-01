@@ -12,6 +12,8 @@ video-content:
 
 This document is intended to provide a high-level overview of the different types of APIs that can be used to extend Inspector with additional features. It is not exhaustive, but it is representative and should help give a good sense of what is involved in extending Inspector.
 
+The APIs and examples below primarily target the full Babylon.js Inspector. Inspector Lite shares many of the modular APIs, but uses a Lite engine and different Explorer services; see [Extending Inspector Lite](/lite/08-inspector#extending-inspector-lite).
+
 ## Showing and Hiding Inspector
 
 The `ShowInspector` function is used to show Inspector. It returns an `InspectorToken` that can be used to hide Inspector and check its visibility.

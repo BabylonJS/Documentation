@@ -11,7 +11,9 @@ const writeJson = (filePath: string, value: unknown) => writeFileSync(filePath, 
 
 async function main() {
     const graph = getContentGraph();
-    const validationReport = validateDocumentationContent({ graph });
+    const liteGraph = await getBabylonLiteContentGraph();
+    const additionalRoutes = liteGraph ? new Set(Object.keys(liteGraph.pagesByRoute)) : undefined;
+    const validationReport = validateDocumentationContent({ graph, additionalRoutes });
 
     mkdirSync(contentArtifactsDirectory, { recursive: true });
     writeJson(join(contentArtifactsDirectory, "validation-report.json"), validationReport);
@@ -24,7 +26,6 @@ async function main() {
     }
 
     mkdirSync(apiSearchDirectory, { recursive: true });
-    const liteGraph = await getBabylonLiteContentGraph();
     const documentationSearchIndex = [
         ...createDocumentationSearchIndex(graph, docsFlavors.babylon.id),
         ...(liteGraph ? createDocumentationSearchIndex(liteGraph, docsFlavors.lite.id) : []),

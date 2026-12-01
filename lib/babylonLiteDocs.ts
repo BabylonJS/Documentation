@@ -254,6 +254,10 @@ export const getBabylonLiteRepositoryPath = async () => {
             return localRepositoryPath;
         }
 
+        if (process.env.NODE_ENV !== "production" && hasBabylonLiteDocs(babylonLiteTempRepoDirectory)) {
+            return babylonLiteTempRepoDirectory;
+        }
+
         if (!(await isBabylonLiteRepositoryPublic())) {
             console.log("Skipping Babylon Lite docs: BabylonJS/Babylon-Lite is not public.");
             return undefined;

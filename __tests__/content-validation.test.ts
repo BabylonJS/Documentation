@@ -115,6 +115,22 @@ describe("Content Validation", () => {
         expect(report.warnings.map((issue) => issue.code)).toContain("redirected-internal-link");
     });
 
+    it("validates Lite links against the available Lite routes", () => {
+        const graph = createGraph([createPage({ internalLinks: ["lite/08-inspector", "lite/missing"] })]);
+        const report = validateContentGraph(graph, new Set(["/lite/08-inspector"]));
+
+        expect(report.errors).toHaveLength(1);
+        expect(report.errors[0]).toMatchObject({ code: "unresolved-internal-link", message: expect.stringContaining("/lite/missing") });
+    });
+
+    it("warns when Lite links cannot be verified", () => {
+        const graph = createGraph([createPage({ internalLinks: ["lite/08-inspector"] })]);
+        const report = validateContentGraph(graph);
+
+        expect(report.errors).toEqual([]);
+        expect(report.warnings).toEqual([expect.objectContaining({ code: "unverified-internal-link", message: expect.stringContaining("/lite/08-inspector") })]);
+    });
+
     it("reports malformed example component props", () => {
         const graph = createGraph([
             createPage({

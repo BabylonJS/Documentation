@@ -12,6 +12,8 @@ video-overview:
 video-content:
 ---
 
+Project Authoring and `.babylonproj` files are features of the full Babylon.js Inspector; they are not available in [Inspector Lite](/lite/08-inspector).
+
 ## Overview
 
 A `.babylonproj` file is a single-file project bundle for a Babylon scene. It packages three layers in one zip:

@@ -10,6 +10,8 @@ video-overview:
 video-content:
 ---
 
+The architecture is shared by the full Inspector and Inspector Lite. The examples on this page use a Babylon.js scene; see [Inspector Lite](/lite/08-inspector#extending-inspector-lite) for its engine and Explorer services.
+
 The most important things to know about the Inspector architecture are:
 
 1. It uses React for all the UI, and specifically uses React function components and React hooks.

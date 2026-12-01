@@ -14,7 +14,11 @@ The Babylon.js Inspector is a diagnostic tool that makes it possible to inspect 
 
 The Inspector is included in Babylon.js tools such as [Playground](/toolsAndResources/thePlayground) and [Sandbox](/toolsAndResources/sandbox), and can be toggled on or off with buttons in their toolbars.
 
+## Inspector in Your Project
+
 The Inspector is also available as an API for use in your own projects.
+
+### Babylon.js
 
 If you are using the Babylon ESM packages (e.g. `@babylonjs/core`), then use the [@babylonjs/inspector](https://www.npmjs.com/package/@babylonjs/inspector) ESM package (version 8.49.0+ is Inspector V2).
 
@@ -28,13 +32,19 @@ The following is a basic example showing how to attach the Inspector to a Babylo
 
 <CodeSandbox id="msdvk8" title="Inspector V2 - Intro" height="600px" />
 
+### Babylon Lite
+
+For a Babylon Lite application, import `ShowInspector` from `@babylonjs/inspector/lite` and pass it the Lite engine rather than a Babylon.js scene. See [Inspector Lite](/lite/08-inspector) for setup, supported features, and limitations.
+
 ## Extensibility
 
 Inspector V2 is highly extensible. When using the API, you can easily add new features that are unique to your Babylon project. Additionally, the Inspector supports dynamically installed extensions that are scenario-specific. This helps keep the core Inspector small and prevents the UI from becoming overwhelming. You can think of this like Visual Studio Code, where you install only the extensions that add optional features for the scenarios that matter to you. You can learn more in the [Extensibility API](/toolsAndResources/inspectorv2/extensibilityAPI) and [Examples](/toolsAndResources/inspectorv2/examples) sections.
 
+Inspector Lite shares the modular architecture, but uses Lite-specific engine and Explorer services in place of Babylon.js scene services. See [Extending Inspector Lite](/lite/08-inspector#extending-inspector-lite).
+
 ## Backward Compatibility
 
-Inspector V2 aims to be backward compatible with Inspector V1 and to have feature parity with Inspector V1, except in a few cases where APIs or features are mostly unused in Inspector V1. This also means that much of the [Inspector V1 documentation](/legacy/inspector) is still valid and useful, though for screenshots and videos you may need to map older UX to newer UX.
+For Babylon.js scenes, Inspector V2 aims to be backward compatible with Inspector V1 and to have feature parity with Inspector V1, except in a few cases where APIs or features are mostly unused in Inspector V1. This also means that much of the [Inspector V1 documentation](/legacy/inspector) is still valid and useful, though for screenshots and videos you may need to map older UX to newer UX. The V1 compatibility APIs do not apply to Inspector Lite.
 
 ### Migrating from V1 to V2
 
@@ -59,7 +69,7 @@ For new code, use the V2 API (`ShowInspector`) directly, which returns an `Inspe
 
 ## Inspector in Playground
 
-As mentioned, the Inspector is already included as a feature of [Playground](/toolsAndResources/thePlayground). However, you can also use the Inspector V2 API directly in the Playground if you want programmatic control of the Inspector, want to experiment with the Inspector API, or want to extend the Inspector's functionality for one specific Playground.
+As mentioned, the full Babylon.js Inspector is already included as a feature of [Playground](/toolsAndResources/thePlayground). However, you can also use the Inspector V2 API directly in the Playground if you want programmatic control of the Inspector, want to experiment with the Inspector API, or want to extend the Inspector's functionality for one specific Playground.
 
 Here is a simple example showing how to use Inspector programmatically in a Playground:
 

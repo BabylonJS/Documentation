@@ -2,6 +2,7 @@ import { existsSync, readdirSync, statSync } from "fs";
 import { join } from "path";
 
 import redirectsConfig from "../../redirects.json";
+import { docsFlavors } from "../docsFlavors";
 import { IDocMenuItem } from "../interfaces";
 import { buildContentGraph, getContentGraph } from "./buildContentGraph";
 import { documentationStructure } from "./loadStructure";
@@ -28,6 +29,7 @@ export interface ContentValidationReport {
 }
 
 export interface ContentValidationOptions {
+    additionalRoutes?: ReadonlySet<string>;
     contentRoot?: string;
     graph?: ContentGraph;
     structure?: IDocMenuItem;
@@ -176,15 +178,20 @@ const validateFrontmatter = (page: ContentGraphPage, issues: ContentValidationIs
     });
 };
 
-const validateInternalLinks = (graph: ContentGraph, page: ContentGraphPage, issues: ContentValidationIssue[]) => {
+const validateInternalLinks = (graph: ContentGraph, page: ContentGraphPage, issues: ContentValidationIssue[], additionalRoutes?: ReadonlySet<string>) => {
     page.internalLinks.forEach((link) => {
         const route = normalizeRoute(link);
-        if (graph.pagesByRoute[route]) {
+        if (graph.pagesByRoute[route] || additionalRoutes?.has(route)) {
             return;
         }
 
         if (redirectSources.has(route)) {
             issues.push(createIssue("warning", "redirected-internal-link", `Internal link '${route}' is covered by a redirect; prefer linking to the redirect destination.`, { route: page.route, sourcePath: page.sourcePath }));
+            return;
+        }
+
+        if (!additionalRoutes && (route === docsFlavors.lite.basePath || route.startsWith(`${docsFlavors.lite.basePath}/`))) {
+            issues.push(createIssue("warning", "unverified-internal-link", `Internal link '${route}' could not be verified because Babylon Lite documentation is unavailable.`, { route: page.route, sourcePath: page.sourcePath }));
             return;
         }
 
@@ -295,7 +302,7 @@ export const validateDocumentationStructure = (structure: IDocMenuItem = documen
     return createContentValidationReport(issues, checkedPages, markdownFiles.length);
 };
 
-export const validateContentGraph = (graph: ContentGraph) => {
+export const validateContentGraph = (graph: ContentGraph, additionalRoutes?: ReadonlySet<string>) => {
     const issues: ContentValidationIssue[] = [];
     const contentReferences = new Map<string, string[]>();
 
@@ -307,7 +314,7 @@ export const validateContentGraph = (graph: ContentGraph) => {
         }
 
         validateFrontmatter(page, issues);
-        validateInternalLinks(graph, page, issues);
+        validateInternalLinks(graph, page, issues, additionalRoutes);
         validateExampleComponents(page, issues);
     });
 
@@ -331,7 +338,7 @@ export const validateDocumentationContent = (options: ContentValidationOptions =
 
     try {
         const graph = options.graph || (options.structure ? buildContentGraph(structure) : getContentGraph());
-        const graphReport = validateContentGraph(graph);
+        const graphReport = validateContentGraph(graph, options.additionalRoutes);
         return createContentValidationReport([...structureReport.issues, ...graphReport.issues], graphReport.checkedPages, structureReport.checkedMarkdownFiles);
     } catch (error) {
         return createContentValidationReport(

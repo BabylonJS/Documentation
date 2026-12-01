@@ -1,8 +1,10 @@
 import { existsSync, mkdirSync, rmSync, writeFileSync } from "fs";
 import { join } from "path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
+import * as babylonLiteDocs from "../lib/babylonLiteDocs";
 import { buildBabylonLiteContentGraphFromDocsRoot, buildBabylonLiteMenuItemsFromRelativeFiles } from "../lib/babylonLiteDocs";
+import { getPageData } from "../lib/buildUtils/tools";
 import { createDocumentationSearchIndex, createPlaygroundSearchIndex } from "../lib/contentGraph/staticArtifacts";
 
 const fixtureRoot = join(process.cwd(), ".temp", "babylon-lite-docs-test");
@@ -21,6 +23,70 @@ afterEach(() => {
 
 
 describe("Babylon Lite documentation integration", () => {
+    it.each(["development", "production"])("uses a temporary Lite checkout in %s with the appropriate public-repository check", async (environment) => {
+        const checkout = join(fixtureRoot, ".temp", "babylon-lite", "repo");
+        mkdirSync(join(checkout, "docs", "lite"), { recursive: true });
+
+        vi.resetModules();
+        const cwd = vi.spyOn(process, "cwd").mockReturnValue(fixtureRoot);
+        const fetch = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(JSON.stringify({ private: true }), { status: 200 }));
+        vi.stubEnv("NODE_ENV", environment);
+        try {
+            const { getBabylonLiteRepositoryPath } = await import("../lib/babylonLiteDocs");
+            const repositoryPath = await getBabylonLiteRepositoryPath();
+            if (environment === "development") {
+                expect(repositoryPath).toBe(checkout);
+                expect(fetch).not.toHaveBeenCalled();
+            } else {
+                expect(repositoryPath).toBeUndefined();
+                expect(fetch).toHaveBeenCalledOnce();
+            }
+        } finally {
+            cwd.mockRestore();
+            fetch.mockRestore();
+            vi.unstubAllEnvs();
+            vi.resetModules();
+        }
+    });
+
+    it("resolves links from Babylon.js pages to available Lite pages", async () => {
+        writeFixture("00-welcome.md", "# Welcome\n");
+        writeFixture("08-inspector.md", "# Inspector Lite\n");
+        const graph = buildBabylonLiteContentGraphFromDocsRoot(fixtureRoot);
+        const lookup = vi.spyOn(babylonLiteDocs, "getBabylonLiteContentGraph").mockResolvedValue(graph);
+        try {
+            const page = await getPageData(["toolsAndResources", "inspectorv2"], true);
+            expect(page.content).toContain("[Inspector Lite](/lite/08-inspector)");
+        } finally {
+            lookup.mockRestore();
+        }
+    });
+
+    it("rejects links to missing Lite pages when the Lite graph is available", async () => {
+        writeFixture("00-welcome.md", "# Welcome\n");
+        const graph = buildBabylonLiteContentGraphFromDocsRoot(fixtureRoot);
+        const lookup = vi.spyOn(babylonLiteDocs, "getBabylonLiteContentGraph").mockResolvedValue(graph);
+        const log = vi.spyOn(console, "log").mockImplementation(() => {});
+        try {
+            await expect(getPageData(["toolsAndResources", "inspectorv2"], true)).rejects.toThrow("Internal link /lite/08-inspector not found");
+        } finally {
+            lookup.mockRestore();
+            log.mockRestore();
+        }
+    });
+
+    it("warns rather than failing when Lite documentation is unavailable", async () => {
+        const lookup = vi.spyOn(babylonLiteDocs, "getBabylonLiteContentGraph").mockResolvedValue(undefined);
+        const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+        try {
+            await expect(getPageData(["toolsAndResources", "inspectorv2"], true)).resolves.toBeDefined();
+            expect(warn).toHaveBeenCalledWith(expect.stringContaining("/lite/08-inspector"));
+        } finally {
+            lookup.mockRestore();
+            warn.mockRestore();
+        }
+    });
+
     it("builds a flavor-scoped content graph from a Lite docs root", () => {
         writeFixture(
             "00-start.md",

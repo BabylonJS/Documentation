@@ -9,7 +9,8 @@ import { IDocumentationPageProps } from "../content.interfaces";
 export const markdownDirectory = "content/";
 
 import vercelConfig from "../../redirects.json";
-import { docsFlavors } from "../docsFlavors";
+import { getBabylonLiteContentGraph } from "../babylonLiteDocs";
+import { docsFlavors, isLiteDocsPath } from "../docsFlavors";
 
 const childPageData: Record<string, IDocumentationPageProps> = {};
 
@@ -195,7 +196,18 @@ export async function getPageData(id: string[], fullPage?: boolean): Promise<IDo
                 })
                 .filter((link) => link.indexOf(".") === -1 && link.indexOf("/typedoc") === -1 && link.indexOf("/packages") === -1);
 
+            const liteGraph = internalLinks.some((link) => isLiteDocsPath(link.split("/"))) ? await getBabylonLiteContentGraph() : undefined;
             internalLinks.forEach((link) => {
+                if (isLiteDocsPath(link.split("/"))) {
+                    if (!liteGraph) {
+                        console.warn(`Internal link /${link} in doc /${id.join("/")} could not be verified because Babylon Lite documentation is unavailable.`);
+                        return;
+                    }
+                    if (liteGraph.pagesByRoute[`/${link}`]) {
+                        return;
+                    }
+                }
+
                 const found = getElementByIdArray(link.split("/"), true);
                 if (!found) {
                     // try to find a redirect

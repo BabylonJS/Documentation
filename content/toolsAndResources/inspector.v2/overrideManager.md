@@ -12,6 +12,8 @@ video-overview:
 video-content:
 ---
 
+The Override Manager and Project Authoring pane are features of the full Babylon.js Inspector; they are not available in [Inspector Lite](/lite/08-inspector).
+
 ## What is the Override Manager?
 
 The **Override Manager** is a per-scene registry of **property diffs**. Each entry — an *override* — says "set this property on this named object in the scene to this value." The manager stores them, serializes them, and applies them on demand; automatic reapply after a scene reload is driven by the [`.babylonproj`](./projectFile) load path and by Smart Asset hot-reloads inside the Inspector.

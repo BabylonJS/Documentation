@@ -10,6 +10,8 @@ video-content:
 
 The following are a number of concrete examples showing how to extend Inspector V2.
 
+These examples target the full Babylon.js Inspector. Inspector Lite uses the same modular architecture, but scene-specific services and types need to be adapted; see [Extending Inspector Lite](/lite/08-inspector#extending-inspector-lite).
+
 <Alert severity="info">
 Most of the examples are implemented in [CodeSandbox.io](https://codesandbox.io/) rather than Babylon's [Playground](https://playground.babylonjs.com/) since Playground uses the Inspector UMD bundle which has extensibility limitations due to React and other dependencies being bundled and not re-exported. Additionally, many of the Inspector examples pull in OSS packages to better demonstrate extension possibilities, and this generally requires bundling, which Playground does not do.
 
