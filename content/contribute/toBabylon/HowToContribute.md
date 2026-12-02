@@ -841,6 +841,11 @@ npm run serve -w @tools/playground
 
 There are VS Code tasks that will allow you to both start the playground for playground development and to start the dev package watcher to also watch the dev packages. The first option is meant for developers working on the playground package, and the other is meant for developers of dev packages that want to test them on the playground.
 
+Notes:
+
+- when importing files from core, reference the `@dev/core` package without setting the directory. The reason is that the class will eventually be loaded from the BABYLON namespace, available in the playground.
+- It is probably quicker to test your changes in the dev host instead of the playground.
+
 #### Playground next preview
 
 The opt-in Playground next preview is separate from the current Playground. Start its Vite development server from the repository root:
@@ -851,20 +856,27 @@ npm run serve:next -w @tools/playground
 
 Open [http://localhost:1339/next/](http://localhost:1339/next/).
 
-The preview runs snippet code in a sandboxed runner frame. The current same-origin runner uses an opaque origin, so `localStorage` and IndexedDB are unavailable. Module and asset requests use `Origin: null`, which means external hosts must allow that origin through CORS. WebGL, WebGPU, keyboard input, pointer lock, audio, fullscreen, gamepad, and WebXR can still work when their normal browser permission and user-interaction requirements are met.
+The current preview provides the sandboxed runner page and its authenticated bridge. Contributors can test runner startup, message rejection, and lifecycle cleanup. Snippet execution and runtime adapters are follow-up work.
+
+The runner page is served from the preview's origin, but its sandbox gives the document an opaque origin. `localStorage` and IndexedDB are unavailable. CORS-mode loads, including JavaScript module imports and assets loaded with `fetch`, send `Origin: null`, so their servers must allow that origin. The `null` origin does not identify this runner; the bridge also checks the source window, channel, protocol, run ID, and nonce.
 
 To run the runner browser test against the Vite server, explicitly enable its development-script exception:
 
-```shell
+In Bash or Git Bash:
+
+```bash
 PLAYGROUND_NEXT_URL=http://localhost:1339/next/ PLAYGROUND_NEXT_DEV=1 npx playwright test -c ./playwright.config.ts --project=playground packages/tools/playground/test/next.runner.playground.test.ts
 ```
 
+In PowerShell:
+
+```powershell
+$env:PLAYGROUND_NEXT_URL = "http://localhost:1339/next/"
+$env:PLAYGROUND_NEXT_DEV = "1"
+npx playwright test -c ./playwright.config.ts --project=playground packages/tools/playground/test/next.runner.playground.test.ts
+```
+
 Do not set `PLAYGROUND_NEXT_DEV=1` for a production build. Production runner tests require the runner page to load only its expected same-origin script.
-
-Notes:
-
-- when importing files from core, reference the `@dev/core` package without setting the directory. The reason is that the class will eventually be loaded from the BABYLON namespace, available in the playground.
-- It is probably quicker to test your changes in the dev host instead of the playground.
 
 ### Debugging
 
