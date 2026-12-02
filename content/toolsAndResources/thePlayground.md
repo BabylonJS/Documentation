@@ -38,10 +38,10 @@ Imports are resolved before execution:
 - Relative imports must stay inside the Playground document and refer to another source file. Absolute local paths and dynamic imports whose path is not a string literal are rejected.
 - Third-party browser packages are resolved through [esm.sh](https://esm.sh/) and pinned to an exact npm version. Saved pins are reused so that later runs use the same package version.
 - Babylon.js packages use the selected stable, preview, snapshot, or local framework build. A stable build requires an exact version and is reproducible. Preview, snapshot, and local builds are mutable, so their bundle manifests are refreshed for each run.
-- Root and deep Babylon.js imports use the canonical bundle for their package, preserving one framework instance. Mixed Babylon.js versions, non-canonical bundle overrides, unsupported deep imports, and package imports ending in `/` are rejected.
+- Root and deep Babylon.js imports use the canonical bundle for their package, preserving one framework instance. Deep imports require that the selected build provides both the bundle and a compatible manifest describing the requested subpath. Mixed Babylon.js versions, unavailable or unsupported deep imports, non-canonical bundle overrides, and package imports ending in `/` are rejected.
 - Node.js built-in modules are not available because Playground code runs in the browser.
 
-The resolution snapshot records the selected versions and canonical URLs for reproducible saves. For a Babylon.js deep import, the saved URL identifies the shared bundle; the generated execution import map contains the module that exposes the requested subpath.
+The resolution snapshot records exact npm package pins, exact stable framework versions, and canonical URLs. Exact pins preserve version selection. Preview, snapshot, and local framework URLs are mutable, so saving one does not freeze the build that a later run will load. For a Babylon.js deep import, the saved URL identifies the shared bundle; the generated execution import map contains the module that exposes the requested subpath.
 
 Scene execution and sharing for the next Playground are still being integrated. Continue to use the current [Playground](https://playground.babylonjs.com/) for normal snippets.
 
