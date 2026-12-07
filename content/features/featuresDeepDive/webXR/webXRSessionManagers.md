@@ -170,10 +170,10 @@ Note that the FPS rate will probably change, as most if not all XR devices rende
 
 If your scene is not set in meters, or you want to change the player's size in your scene, you can use the world scaling factor in the session manager.
 
-To do that, change `worldScaleFactor`:
+To do that, change `worldScalingFactor`:
 
 ```javascript
-xeSessionManager.worldScalingFactor = 2;
+xrSessionManager.worldScalingFactor = 2;
 ```
 
 This will make the world two times bigger than it is.
@@ -181,7 +181,7 @@ This will make the world two times bigger than it is.
 So, if, for example, your scene is in feet instead of meters, you can set the world scale to:
 
 ```javascript
-xeSessionManager.worldScalingFactor = 3.2808;
+xrSessionManager.worldScalingFactor = 3.2808;
 ```
 
 The value can be changed on each frame, meaning you can also animate it. If you want to know when the world scale has changed you can use the observable:
@@ -191,6 +191,6 @@ xrSessionManager.onWorldScaleFactorChangedObservable.add((payload) => {
   // old value:
   payload.previousScaleFactor;
   // new value
-  payload.newScalefactor;
+  payload.newScaleFactor;
 });
 ```

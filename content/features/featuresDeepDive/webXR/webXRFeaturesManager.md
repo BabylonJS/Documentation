@@ -97,7 +97,7 @@ fm.disableFeature(WebXRFeatureName.POINTER_SELECTION);
 const xrHitTestLatest = fm.enableFeature(WebXRFeatureName.HIT_TEST, "latest");
 
 // enable the specific version of the "Hit Test" feature. This will disable an older implementation and enable the new one
-const xrHitTest1 = fm.enableFeature(WebXRFeatureName.HIT_TES, 1);
+const xrHitTest1 = fm.enableFeature(WebXRFeatureName.HIT_TEST, 1);
 ```
 
 ### Configuring the feature
@@ -129,7 +129,7 @@ const xrHitTestLatest = fm.enableFeature(WebXRFeatureName.HIT_TEST, "latest", {
 });
 
 // enable the specific version of the "Hit Test" feature with default configuration. The old config will be lost
-const xrHitTest1 = fm.enableFeature(WebXRFeatureName.HIT_TES, 1);
+const xrHitTest1 = fm.enableFeature(WebXRFeatureName.HIT_TEST, 1);
 ```
 
 ### Attach and detach a feature

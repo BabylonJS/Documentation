@@ -277,8 +277,8 @@ controller.onMainButtonStateChangedObservable.add((newState /* ExtendedGamepadBu
 // get the main component (decided by the controller's vendor!)
 const mainComponent = xrController.motionController.getMainComponent();
 // or get the trigger component, if present:
-const mainTrigger = xrController.motionController.getComponent(WebXRControllerComponent.TRIGGER);
-mainComponent.onButtonStateChanged.add((component /* WebXRControllerComponent */) => {
+const mainTrigger = xrController.motionController.getComponentOfType(WebXRControllerComponent.TRIGGER_TYPE);
+mainComponent.onButtonStateChangedObservable.add((component /* WebXRControllerComponent */) => {
   // check for changes:
   // pressed changed?
   if (component.changes.pressed) {
@@ -301,12 +301,12 @@ vrController.onPadValuesChangedObservable.add(function (stateObject) {
 });
 
 // in webXR you can check if it is present and work accordingly:
-const thumbstick = xrController.motionController.getComponent(WebXRControllerComponent.THUMBSTICK);
+const thumbstick = xrController.motionController.getComponentOfType(WebXRControllerComponent.THUMBSTICK_TYPE);
 if (thumbstick) {
   // Huzza! we have a thumbstick:
-  thumbstick.onButtonStateChanged; // will trigger when the thumbstick is PRESSED or touched!
+  thumbstick.onButtonStateChangedObservable; // will trigger when the thumbstick is PRESSED or touched!
 
-  thumbstick.onAxisValueChanged; // will trigger when axes of the thumbstick changed
+  thumbstick.onAxisValueChangedObservable; // will trigger when axes of the thumbstick changed
 }
 
 // touchpad
@@ -317,12 +317,12 @@ controller.onPadValuesChangedObservable.add(function (stateObject) {
 });
 
 // in WebXR, it is much much better:
-const touchpad = xrController.motionController.getComponent(WebXRControllerComponent.TOUCHPAD);
+const touchpad = xrController.motionController.getComponentOfType(WebXRControllerComponent.TOUCHPAD_TYPE);
 if (touchpad) {
   // Finally, a controller with a touchpad
-  touchpad.onButtonStateChanged; // will trigger when the touchpad is touched or pressed
+  touchpad.onButtonStateChangedObservable; // will trigger when the touchpad is touched or pressed
 
-  touchpad.onAxisValueChanged; // will trigger when axes of the touchpad changed
+  touchpad.onAxisValueChangedObservable; // will trigger when axes of the touchpad changed
 }
 ```
 
