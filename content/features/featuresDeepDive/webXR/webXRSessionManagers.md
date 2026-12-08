@@ -173,7 +173,7 @@ If your scene is not set in meters, or you want to change the player's size in y
 To do that, change `worldScalingFactor`:
 
 ```javascript
-xrSessionManager.worldScalingFactor = 2;
+sessionManager.worldScalingFactor = 2;
 ```
 
 This will make the world two times bigger than it is.
@@ -181,13 +181,13 @@ This will make the world two times bigger than it is.
 So, if, for example, your scene is in feet instead of meters, you can set the world scale to:
 
 ```javascript
-xrSessionManager.worldScalingFactor = 3.2808;
+sessionManager.worldScalingFactor = 3.2808;
 ```
 
 The value can be changed on each frame, meaning you can also animate it. If you want to know when the world scale has changed you can use the observable:
 
 ```javascript
-xrSessionManager.onWorldScaleFactorChangedObservable.add((payload) => {
+sessionManager.onWorldScaleFactorChangedObservable.add((payload) => {
   // old value:
   payload.previousScaleFactor;
   // new value
