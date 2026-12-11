@@ -29,7 +29,7 @@ The best way to get an answer quickly is to follow these 3 easy steps:
 
 ### Check the saved reproduction
 
-After saving the Playground, copy the full URL, including the version suffix if it has one (for example, `#6F0LKI#2`). Open that exact link in a fresh profile or a [separate Chrome desktop](https://cloudbrowser.tv/browser-in-browser) and confirm that the scene shows the behavior you want to report. Paste the link into your post along with the steps to reproduce the issue, what you expected, and what you observed.
+After saving the Playground, copy the full URL, including the version suffix if it has one (for example, `#6F0LKI#2`). Open that exact link in a private window or a fresh browser profile and confirm that the scene shows the behavior you want to report. Paste the link into your post along with the steps to reproduce the issue, what you expected, and what you observed.
 
 ## Go Explore
 
