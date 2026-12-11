@@ -27,6 +27,10 @@ The best way to get an answer quickly is to follow these 3 easy steps:
 - Search the [forum](https://forum.babylonjs.com/search) for your issue. Maybe someone else already had the same problem?
 - Provide a reproduction of your issue within the [playground](https://playground.babylonjs.com). Questions with a playground are likely to get an answer within the next two hours. It is really hard for the community to help without a repro because of the inherently rich nature of JavaScript, WebGL, and Babylon.js. Consider this step **mandatory**.
 
+### Check the saved reproduction
+
+After saving the Playground, copy the full URL, including the version suffix if it has one (for example, `#6F0LKI#2`). Open that exact link in a fresh profile or a [separate Chrome desktop](https://cloudbrowser.tv/browser-in-browser) and confirm that the scene shows the behavior you want to report. Paste the link into your post along with the steps to reproduce the issue, what you expected, and what you observed.
+
 ## Go Explore
 
 Thank you so much for taking the time to read through these first 3 pages of the documentation. We sincerely hope that they will help you get started off with a solid foundation and help you accelerate your learning.
