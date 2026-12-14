@@ -97,7 +97,7 @@ fm.disableFeature(WebXRFeatureName.POINTER_SELECTION);
 const xrHitTestLatest = fm.enableFeature(WebXRFeatureName.HIT_TEST, "latest");
 
 // enable the specific version of the "Hit Test" feature. This will disable an older implementation and enable the new one
-const xrHitTest1 = fm.enableFeature(WebXRFeatureName.HIT_TES, 1);
+const xrHitTest1 = fm.enableFeature(WebXRFeatureName.HIT_TEST, 1);
 ```
 
 ### Configuring the feature
@@ -105,7 +105,7 @@ const xrHitTest1 = fm.enableFeature(WebXRFeatureName.HIT_TES, 1);
 Every feature currently has a different configuration options object that can be provided when enabling the feature. Each feature has an options interface. For example, version "1" of the "Hit Test" feature has the following options available:
 
 ``` javascript
-interface IWebXRHitTestOptions {
+interface IWebXRLegacyHitTestOptions {
     /**
      * Only test when user interacted with the scene. Default - hit test every frame
      */
@@ -124,12 +124,20 @@ To use it:
 const fm = xr.baseExperience.featuresManager;
 
 // enable the latest version of the "Hit Test" feature with a configuration object. The old "enabled" version will be disposed of
+// This configuration only runs hit tests for transient input (for example, screen touches) instead of every frame
 const xrHitTestLatest = fm.enableFeature(WebXRFeatureName.HIT_TEST, "latest", {
+    enableTransientHitTest: true,
+    disablePermanentHitTest: true
+});
+```
+
+Alternatively, enable a specific version of a feature. Version "1" of the "Hit Test" feature is the legacy implementation and takes the options shown above:
+
+``` javascript
+// enable version "1" of the "Hit Test" feature. The previously enabled version and its config will be disposed of
+const xrHitTest1 = fm.enableFeature(WebXRFeatureName.HIT_TEST, 1, {
     testOnPointerDownOnly: true
 });
-
-// enable the specific version of the "Hit Test" feature with default configuration. The old config will be lost
-const xrHitTest1 = fm.enableFeature(WebXRFeatureName.HIT_TES, 1);
 ```
 
 ### Attach and detach a feature
@@ -154,7 +162,8 @@ Enabling a feature will attach it automatically when an XR session starts. If yo
 // get the features manager
 const fm = xr.baseExperience.featuresManager;
 const xrHitTestLatest = fm.enableFeature(WebXRFeatureName.HIT_TEST, "latest", {
-    testOnPointerDownOnly: true
+    enableTransientHitTest: true,
+    disablePermanentHitTest: true
 }, false /* prevent attaching automatically */ );
 ```
 
