@@ -846,6 +846,38 @@ Notes:
 - when importing files from core, reference the `@dev/core` package without setting the directory. The reason is that the class will eventually be loaded from the BABYLON namespace, available in the playground.
 - It is probably quicker to test your changes in the dev host instead of the playground.
 
+#### Playground next preview
+
+The opt-in Playground next preview is separate from the current Playground. Start its Vite development server from the repository root:
+
+```shell
+npm run serve:next -w @tools/playground
+```
+
+Open [http://localhost:1339/next/](http://localhost:1339/next/).
+
+The current preview provides the sandboxed runner page and its authenticated bridge. Contributors can test runner startup, message rejection, and lifecycle cleanup. Snippet execution and runtime adapters are follow-up work.
+
+The runner page is served from the preview's origin, but its sandbox gives the document an opaque origin. `localStorage` and IndexedDB are unavailable. CORS-mode loads, including JavaScript module imports and assets loaded with `fetch`, send `Origin: null`, so their servers must allow that origin. The `null` origin does not identify this runner; the bridge also checks the source window, channel, protocol, run ID, and nonce.
+
+To run the runner browser test against the Vite server, explicitly enable its development-script exception:
+
+In Bash or Git Bash:
+
+```bash
+PLAYGROUND_NEXT_URL=http://localhost:1339/next/ PLAYGROUND_NEXT_DEV=1 npx playwright test -c ./playwright.config.ts --project=playground packages/tools/playground/test/next.runner.playground.test.ts
+```
+
+In PowerShell:
+
+```powershell
+$env:PLAYGROUND_NEXT_URL = "http://localhost:1339/next/"
+$env:PLAYGROUND_NEXT_DEV = "1"
+npx playwright test -c ./playwright.config.ts --project=playground packages/tools/playground/test/next.runner.playground.test.ts
+```
+
+Do not set `PLAYGROUND_NEXT_DEV=1` for a production build. Production runner tests require the runner page to load only its expected same-origin script.
+
 ### Debugging
 
 Every package at every stage can be fully debugged using either the browser (Chrome recommended) or the VS debugger.
