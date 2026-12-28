@@ -27,6 +27,28 @@ Original code can be restored by refreshing the browser.
 
 You can write the code in JavaScript or TypeScript. The Playground compiles the code to JavaScript in the background before rendering.
 
+### Package IntelliSense in Playground Next ESM
+
+Playground Next documents that use the generic browser ESM runtime get code completion and diagnostics for bare npm package imports. The editor loads declarations for the same exact package versions that **Run** and **Save** use, so the types describe the code that runs.
+
+The default generic ESM template uses [`@babylonjs/lite-gl`](https://www.npmjs.com/package/@babylonjs/lite-gl):
+
+```javascript
+import { clearEngine, createGLEngine, disposeGLEngine } from "@babylonjs/lite-gl";
+
+export default function ({ canvas }) {
+    const engine = createGLEngine(canvas);
+    clearEngine(engine, { color: { r: 0.25, g: 0.5, b: 0.75 } });
+    return () => disposeGLEngine(engine);
+}
+```
+
+The editor reuses exact versions saved with the document. For a package without a saved version, it resolves one exact npm version for the open document and **Save** records that pin. Value imports, type-only imports, and type re-exports all participate in IntelliSense, even when another document file cannot compile. If saved imports disagree about a package version, imports that remain in the compiled JavaScript select the runtime version, and type-only imports from that package use the same version.
+
+Declarations are loaded from the Playground's ESM CDN according to the package's export metadata, preferring the browser export condition. Custom URL mappings in the document are still used at runtime, but are not used to acquire declarations.
+
+If a package has no usable declarations, a required declaration is missing, a JSON re-export cannot be followed, or the declaration graph exceeds 128 files or 2 MiB, the editor treats that package as untyped instead of installing an incomplete type graph. Side-effect-only asset imports, such as a stylesheet imported by a declaration, do not invalidate otherwise usable types. Declaration reads use up to four concurrent requests. Confirmed missing files are cached, while temporary network failures are retried after the next edit or when the document is reopened. Switching documents cancels pending declaration reads.
+
 ### Scene creation functions
 
 Usually you'll want to place your scene creation code in the already defined `createScene` function. But sometimes, you might want to substitute it for the `delayCreateScene` function, which allows you to return a scene without a camera (because for instance you plan to create the camera after an asynchronous mesh load, like: <Playground id="TVHK90#113" title="delayCreateScene example" description="An example of a Playground scene defined using the delayCreateScene function" image="/img/playgroundsAndNMEs/delayCreateSceneExample.webp"/>).
