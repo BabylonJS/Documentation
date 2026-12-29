@@ -27,6 +27,24 @@ Original code can be restored by refreshing the browser.
 
 You can write the code in JavaScript or TypeScript. The Playground compiles the code to JavaScript in the background before rendering.
 
+### Next Playground ESM preview
+
+The next Playground is an opt-in preview under active development. Its module resolver does not change the current Playground or existing snippets.
+
+The preview compiles JavaScript and TypeScript files in a worker, preserving source maps and error locations. It supports `.js`, `.jsx`, `.mjs`, `.ts`, `.tsx`, and `.mts` source files. Type declaration files are skipped and are not emitted as executable modules. CommonJS files such as `.cjs` and `.cts` are not supported.
+
+Imports are resolved before execution:
+
+- Relative imports must stay inside the Playground document and refer to another source file. Absolute local paths and dynamic imports whose path is not a string literal are rejected.
+- Third-party browser packages are resolved through [esm.sh](https://esm.sh/) and pinned to an exact npm version. Saved pins are reused so that later runs use the same package version.
+- Babylon.js packages use the selected stable, preview, snapshot, or local framework build. A stable build requires an exact version and is reproducible. Preview, snapshot, and local builds are mutable, so their bundle manifests are refreshed for each run.
+- Root and deep Babylon.js imports use the canonical bundle for their package, preserving one framework instance. Deep imports require that the selected build provides both the bundle and a compatible manifest describing the requested subpath. Mixed Babylon.js versions, unavailable or unsupported deep imports, non-canonical bundle overrides, and package imports ending in `/` are rejected.
+- Node.js built-in modules are not available because Playground code runs in the browser.
+
+The resolution snapshot records exact npm package pins, exact stable framework versions, and canonical URLs. Exact pins preserve version selection. Preview, snapshot, and local framework URLs are mutable, so saving one does not freeze the build that a later run will load. For a Babylon.js deep import, the saved URL identifies the shared bundle; the generated execution import map contains the module that exposes the requested subpath.
+
+Scene execution and sharing for the next Playground are still being integrated. Continue to use the current [Playground](https://playground.babylonjs.com/) for normal snippets.
+
 ### Scene creation functions
 
 Usually you'll want to place your scene creation code in the already defined `createScene` function. But sometimes, you might want to substitute it for the `delayCreateScene` function, which allows you to return a scene without a camera (because for instance you plan to create the camera after an asynchronous mesh load, like: <Playground id="TVHK90#113" title="delayCreateScene example" description="An example of a Playground scene defined using the delayCreateScene function" image="/img/playgroundsAndNMEs/delayCreateSceneExample.webp"/>).
