@@ -46,6 +46,20 @@ The Playground consists of four areas:
 
 The space for the coding editor and rendering area can be adjusted by dragging the vertical bar between them.
 
+### Next Playground toolbar and status
+
+The opt-in next Playground preview has a responsive toolbar and a status footer. It does not change the current Playground or existing snippets.
+
+- **Run** stays visible at every width. **Stop**, **Save**, and **New** move into **More actions** on smaller screens.
+- Press `Alt+Enter` to run. Press `Ctrl+S` on Windows or Linux, or `Cmd+S` on macOS, to save. A shortcut works only when the matching run or save service is available.
+- **New** asks for confirmation before discarding unsaved changes. If the snippet changes while the preview is stopping, those newer edits are kept and you must choose **New** again.
+- Use the view controls to show code, preview, or both. Narrow screens switch between code and preview without recreating either pane. The fullscreen control applies to the whole workspace.
+- The **Classic** link returns to the current Playground.
+
+The footer shows the runtime profile, framework version when known, save state, and run state. When a real runner is active, it also shows the effective backend and frames per second. Starting another run stops the old preview first, so backend and FPS values always belong to the active preview. **Stop** can also cancel preparation or a queued rerun.
+
+Preview builds that use mock services disable **Run**, **Stop**, and **Save**. Their footer says that preview execution and saving are unavailable, and it does not show mock backend or FPS values. Edits remain unsaved until real persistence is connected.
+
 ## The Menu
 
 ![Playground Menu](/img/how_to/Introduction/pgmenu.webp)
