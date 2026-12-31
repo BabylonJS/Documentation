@@ -53,7 +53,7 @@
         "@types/react": "^19.3.3",
         "@types/react-dom": "^19.3.0",
         "esutils": "^2.0.3",
-        "glob": "^15.0.2",
+        "glob": "^15.0.14",
         "gray-matter": "^4.0.3",
         "html-to-text": "^10.0.1",
         "next-plugin-transpile-modules": "^2.0.0",
