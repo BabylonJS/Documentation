@@ -25,8 +25,8 @@ video-content:
 - Mass properties with Havok's semantics, including inertia per unit mass and locked rotation axes
 - Collision started, continued and finished events, trigger events, per body observables, Havok's event mask bits
 - Ray casts with membership and collide masks
-- Box3D extras: explosions, wheel joints with suspension and steering, parallel joints, collision groups, rolling resistance, restitution passes and a per body continuous collision safety factor
-- Box3D's two [character movers](#character-movers), a dynamic one and a geometric one, ported from its samples
+- Box3D extras: explosions, wheel joints with suspension and steering, parallel joints, collision groups, rolling resistance, restitution passes, a per body continuous collision safety factor, motion locks, buoyancy, wind and the velocities from before a hit
+- Box3D's two [character movers](#character-movers), a dynamic one and a geometric one, ported from its samples, and a [raycast wheel](#raycast-wheels) on its tire joint
 - An optional threaded build that runs one world step across several worker threads, with identical results
 
 ## Limitations
@@ -35,9 +35,9 @@ Box3D is a different engine, so parts of the API map onto it approximately and a
 
 - `PhysicsCharacterController` is not supported: it depends on Havok internals. Box3D has [character movers](#character-movers) of its own, with a different API.
 - `MESH` shapes are for static and animated bodies and `HEIGHTFIELD` shapes for static ones, as in Box3D itself. A dynamic body needs convex shapes, or a `CONTAINER` of them.
-- `BOX`, `CYLINDER` and `CONVEX_HULL` are built as Box3D convex hulls. A cylinder is a 16 sided prism, and a hull above Box3D's limit of 128 vertices, faces or edges is simplified until it fits.
+- `BOX`, `CYLINDER` and `CONVEX_HULL` are built as Box3D convex hulls. A cylinder is a 16 sided prism, and a hull above Box3D's limit of 128 vertices, faces or edges is simplified until it fits. A cylinder or convex hull thinner than 5 mm, or than 0.1% of its longest side, is refused with an error.
 - Box3D has a fixed set of joints, so a `Physics6DoFConstraint` becomes the one its axes describe: weld, revolute, spherical, prismatic or distance. The swing cone is symmetric (the larger of the `ANGULAR_Y` and `ANGULAR_Z` ranges is used) and at most 90 degrees, limit stiffness and damping become one softness for the whole joint, and a motor on an axis the chosen joint does not have does nothing. Combinations that match no joint fall back to the closest one or leave the bodies unconstrained, and say so once in the console.
-- `COLLISION_CONTINUED` comes from Box3D's hit events. It is reported when two shapes hit each other faster than 1 m/s, not on every step they stay in contact, and its `impulse` holds that approach speed.
+- `COLLISION_CONTINUED` comes from Box3D's hit events. It is reported when two shapes hit each other faster than 1 m/s, not on every step they stay in contact, and its `impulse` holds that approach speed. The event also carries both bodies' velocities from before the hit (`IBox3DHitEvent`).
 - The queries only the Havok plugin has, `shapeCast`, `shapeProximity` and `pointProximity`, have no equivalent. Ray casts are supported.
 
 ## Usage
@@ -47,6 +47,8 @@ Box3D is a different engine, so parts of the API map onto it approximately and a
 ```
 npm add @babylonjs/core babylon-box3d
 ```
+
+It works with Babylon.js 8 and 9, and is tested against 8.56.2 and 9.26.1.
 
 ```typescript
 import { Vector3 } from "@babylonjs/core/Maths/math.vector";
@@ -203,6 +205,15 @@ plugin.setRestitutionPropagationEnabled(true);
 
 // sweep a small fast body with continuous collision sooner (Box3D's default is 0.5)
 plugin.setBodySafetyFactor(bulletBody, 0.05);
+
+// a 2D game in 3D: stay in the xy plane (Box3D locks two angular axes or all three, not one alone)
+plugin.setMotionLocks(playerBody, { linearZ: true, angularX: true, angularY: true });
+
+// water and wind last one step, so they are applied before each
+plugin.onBeforeWorldStepObservable.add(() => {
+  plugin.applyBuoyancy(crateBody, { surface: new Vector3(0, waterLevel, 0), linearDrag: 2 });
+  plugin.applyWind(crateBody, new Vector3(6, 0, 0));
+});
 ```
 
 ### Character movers
@@ -224,6 +235,24 @@ window.addEventListener("keydown", (event) => event.code === "Space" && mover.ju
 ```
 
 `update` runs once per world step, right before it, which is what `onBeforeWorldStepObservable` is for. The speeds, acceleration, friction and the pogo's spring default to Box3D's sample and are public fields to tune. The dynamic mover keeps its node upright, so turn a child mesh to face the way the character walks. Both run on the [live demo](https://pryme8.github.io/babylon-box3d/?demo=character) over stairs, a ramp, a slope too steep to walk, a moving platform and crates (add `&mover=geometric` for the second one).
+
+### Raycast wheels
+
+`Box3DTire` is a wheel without a body, on Box3D's tire joint: a ray finds the ground, and the joint holds the chassis up on a spring there, grips sideways up to its friction, and brakes. With no wheel body, there is nothing to catch on the seams of a mesh. Box3D calls the tire joint experimental, so it may change.
+
+```typescript
+import { Box3DTire } from "babylon-box3d";
+
+const tire = new Box3DTire(plugin, chassisBody, { mount: new Vector3(0.8, -0.2, 1.3), radius: 0.35, suspensionTravel: 0.3 });
+plugin.onBeforeWorldStepObservable.add((dt) => {
+  tire.setSteeringAngle(steering); // radians
+  tire.setDriveForce(throttle * 2000); // newtons at the ground
+  tire.setBrakeForce(brake * 4000);
+  tire.update(dt);
+});
+```
+
+`getWheelTransformToRef(position, rotation)` says where to draw the wheel, in the chassis's space.
 
 ## Performance
 
@@ -255,7 +284,7 @@ Reading these fairly:
 - Every threaded run ends in the same state as the single threaded one, drift and pile height included.
 - Chrome tells the same story, with one difference: there Havok's full step wins the 4000 body pile on one thread.
 
-These were measured on Box3D 47d7f7c. The Box3D commit babylon-box3d builds from now, 3362633, brought a new broad phase and a wide SIMD contact solver, and its engine step is 34% to 48% faster on the same scenes, single threaded.
+These were measured on Box3D 47d7f7c. Box3D has since had a new broad phase and a wide SIMD contact solver, which made its engine step 34% to 48% faster on the same scenes, single threaded.
 
 The harness is in the repository: `npm run bench`, `npm run bench -- --workers 4`, or `bench.html` in the demo, with full tables in [bench/results](https://github.com/Pryme8/babylon-box3d/tree/master/bench/results).
 
