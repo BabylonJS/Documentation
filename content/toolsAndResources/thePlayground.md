@@ -46,6 +46,31 @@ The Playground consists of four areas:
 
 The space for the coding editor and rendering area can be adjusted by dragging the vertical bar between them.
 
+## Preview Playground
+
+An opt-in preview of the next Playground is available at [playground.babylonjs.com/next/index.html](https://playground.babylonjs.com/next/index.html).
+
+The preview can open existing Playground snippets from its **Open** command or directly from a URL hash:
+
+- `#ID` opens revision `0`.
+- `#ID#revision` opens a specific revision.
+
+Edits are kept as local drafts in your browser, separately for each snippet revision and for the new-snippet workspace. Opening another snippet keeps the current draft when browser storage is available. If the latest edits cannot be stored, the preview asks before discarding them. The **New** command also resumes an existing new-snippet draft.
+
+The **Share** command is available only for a loaded revision with no local changes. It copies a preview URL for that saved revision; it does not upload or include local edits. Use the **Classic** link to open the saved legacy revision in a new tab while keeping local preview edits in the original tab.
+
+Remote saving is not enabled in the preview yet. The status bar shows **Save unavailable**, and edits remain local. To publish those changes now, copy them into the Classic Playground and save them there.
+
+### IntelliSense in the preview
+
+The preview editor loads Babylon.js declarations that match the document's selected framework version:
+
+- Classic documents include the `BABYLON` namespace and the injected `engine` and `canvas` globals.
+- Babylon.js ESM documents provide completion and diagnostics for Babylon.js package and deep imports.
+- Generic ESM documents do not load Babylon.js declarations.
+
+The declarations improve editing only; they do not change which modules the Playground can load at runtime. A custom import-map entry that replaces a Babylon.js package with another bundle does not receive Babylon.js typings for that overridden entry. When using a local framework build, the preview shows **Local typings unavailable** if it cannot load the local declaration files.
+
 ## The Menu
 
 ![Playground Menu](/img/how_to/Introduction/pgmenu.webp)
