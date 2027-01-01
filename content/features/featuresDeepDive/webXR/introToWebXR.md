@@ -237,93 +237,51 @@ The most important feature that was added is full pointer-event support for cont
 
 It is also important to note that it is now possible to query what features the controller has and act accordingly.
 
-Here are the **VR** controllers' most used functions, and how to get them to work in **XR**:
+In WebVR, the controller exposed the main button and pad directly. In WebXR, an input source may have no gamepad (for example, a gaze input). For motion controllers, wait for initialization before looking up components. The main component depends on the controller profile. Use the trigger type if you specifically need a trigger.
+
+The following example uses `xr`, the default XR experience created with `await scene.createDefaultXRExperienceAsync()`, and `WebXRControllerComponent` from `@babylonjs/core`.
 
 ```javascript
-// On new controller attached:
-
-// WebVR:
-webvrCamera.onControllersAttached = (vrController) => {
-  // fun with the new controller, which is a gamepad!
-};
-
 // WebXR:
-const webXRInput = xr.input; // if using the experience helper, otherwise, an instance of WebXRInput
-input.onControllerAddedObservable.add((xrController /* WebXRInputSource instance */) => {
-  // more fun with the new controller, since we are in XR!
-  inputSource.onMotionControllerInitObservable.add((motionController) => {
-    // get the motionController, which is similar to but NOT a gamepad:
+const webXRInput = xr.input;
+webXRInput.onControllerAddedObservable.add((xrController) => {
+  if (!xrController.inputSource.gamepad) {
+    return;
+  }
+
+  xrController.onMotionControllerInitObservable.add((motionController) => {
+    const mainComponent = motionController.getMainComponent();
+    mainComponent.onButtonStateChangedObservable.add((component) => {
+      if (component.changes.pressed && component.pressed) {
+        // Main button pressed.
+      }
+    });
+
+    const trigger = motionController.getComponentOfType(WebXRControllerComponent.TRIGGER_TYPE);
+    if (trigger && trigger !== mainComponent) {
+      trigger.onButtonStateChangedObservable.add((component) => {
+        if (component.changes.pressed && component.pressed) {
+          // A separate trigger was pressed.
+        }
+      });
+    }
+
+    // The WebVR pad can correspond to a thumbstick, a touchpad, or both.
+    const thumbstick = motionController.getComponentOfType(WebXRControllerComponent.THUMBSTICK_TYPE);
+    const touchpad = motionController.getComponentOfType(WebXRControllerComponent.TOUCHPAD_TYPE);
+    for (const pad of [thumbstick, touchpad]) {
+      if (!pad) {
+        continue;
+      }
+      pad.onButtonStateChangedObservable.add((component) => {
+        console.log(component.pressed, component.touched);
+      });
+      pad.onAxisValueChangedObservable.add((axes) => {
+        console.log(axes.x, axes.y);
+      });
+    }
   });
-  // xr supports all types of inputs, so some won't have a motion controller
-  if (!xrController.gamepad) {
-    // using touch, hands, gaze, something else?
-  }
 });
-
-// From this point we assume we have two variables: vrController and xrController.
-// We also assume motionController is present!
-
-// main button
-
-// WebVR:
-controller.onMainButtonStateChangedObservable.add((newState /* ExtendedGamepadButton */) => {
-  // is the button pressed?
-  if (newState.pressed) {
-    // Do something
-  }
-});
-
-// WebXR:
-// get the main component (decided by the controller's vendor!)
-const mainComponent = xrController.motionController.getMainComponent();
-// or get the trigger component, if present:
-const mainTrigger = xrController.motionController.getComponent(WebXRControllerComponent.TRIGGER);
-mainComponent.onButtonStateChanged.add((component /* WebXRControllerComponent */) => {
-  // check for changes:
-  // pressed changed?
-  if (component.changes.pressed) {
-    // is it pressed?
-    if (component.changes.pressed.current === true) {
-      // pressed
-    }
-    // or a different way:
-    if (component.pressed) {
-      // component is pressed.
-    }
-  }
-});
-
-// thumbpad / touchpad
-
-// in WebVR - you had to check what controller is being used, but in general this would work:
-vrController.onPadValuesChangedObservable.add(function (stateObject) {
-  console.log(stateObject); // {x: 0.1, y: -0.3}
-});
-
-// in webXR you can check if it is present and work accordingly:
-const thumbstick = xrController.motionController.getComponent(WebXRControllerComponent.THUMBSTICK);
-if (thumbstick) {
-  // Huzza! we have a thumbstick:
-  thumbstick.onButtonStateChanged; // will trigger when the thumbstick is PRESSED or touched!
-
-  thumbstick.onAxisValueChanged; // will trigger when axes of the thumbstick changed
-}
-
-// touchpad
-
-// in WebVR we had "pad" concept which was for both thumbstick and touchpad
-controller.onPadValuesChangedObservable.add(function (stateObject) {
-  console.log(stateObject); // {x: 0.1, y: -0.3}
-});
-
-// in WebXR, it is much much better:
-const touchpad = xrController.motionController.getComponent(WebXRControllerComponent.TOUCHPAD);
-if (touchpad) {
-  // Finally, a controller with a touchpad
-  touchpad.onButtonStateChanged; // will trigger when the touchpad is touched or pressed
-
-  touchpad.onAxisValueChanged; // will trigger when axes of the touchpad changed
-}
 ```
 
 Read more about the [XR Controllers system](/features/featuresDeepDive/webXR/webXRInputControllerSupport).
