@@ -208,3 +208,11 @@ Anyone who wrote a tutorial is welcome on this page. Do not hesitate to [open a 
 | Title                                                                                       |                    Keywords                     | Description                                                                                                                   |
 | :------------------------------------------------------------------------------------------ | :---------------------------------------------: | ----------------------------------------------------------------------------------------------------------------------------- |
 | [**Awesome Babylon.js**](https://github.com/Symbitic/awesome-babylonjs/blob/main/README.md) | TypeScript, Babylon, Physics, WebXR, Playground | A list of all the best Babylon.js tutorials, articles, playgrounds, projects, and open-source games. New submissions welcome. |
+
+## Himashi (Horrd)
+
+<div class='beforeWideTable'></div>
+
+| Title | Keywords | Description |
+| :---- | :------: | :---------- |
+| [**Count imported lights in a GLB with Babylon.js**](https://github.com/naurunnahansa/horrd-plugin/blob/main/examples/lighting.md#how-many-lights-does-babylonjs-import-from-a-glb) | glTF, lights, NullEngine | Use Node.js to inspect point lights and spotlights in an empty scene and compare the results across twelve lamp models. |
